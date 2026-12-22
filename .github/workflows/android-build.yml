@@ -1,0 +1,50 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - eyad/android-fullscreen-build
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Unity Android ARM64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: .
+          unityVersion: 2022.3.33f1
+          targetPlatform: Android
+          buildsPath: build
+          buildName: CardWars-Eyad
+          androidAppBundle: false
+          androidExportType: androidPackage
+          androidArchitecture: ARM64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CardWars-Android-ARM64
+          path: build/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
